@@ -103,8 +103,12 @@ when they disagree, this file wins and the other two are updated.
   timestamp authenticity;
 - audit-chain reads preserve the stored field set and value types: missing
   optional fields in older records are not hashed as newly inserted defaults.
-  Type changes cannot be hidden by coercion, and unknown fields are refused.
-  Existing logs are read without rewriting or migration;
+  Type changes cannot be hidden by coercion. Readers tolerate fields they do
+  not know, so a log written by a newer release stays readable by older
+  tooling; verification does not tolerate them — a chained record carrying
+  fields outside its hashed payload fails verification, because the chain
+  cannot vouch for contents it cannot see. Existing logs are read without
+  rewriting or migration;
 - FHIR resources (``Payload(kind="fhir")``, or a ``.fhir``/``.json`` file whose
   content declares a ``resourceType``): a minimal set — ``Patient``,
   ``Observation``, ``DiagnosticReport``, ``Condition``, ``MedicationRequest``,

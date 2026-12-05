@@ -58,6 +58,14 @@ A ReasonCode must be:
 - Free of sensitive values.
 - Not rewritten or reinterpreted by adapters.
 
+The set grows by addition: a release may emit codes an older consumer has
+never seen. Consumers — adapters, dashboards, downstream tooling — must
+tolerate reason codes they do not recognise: surface them verbatim, never
+fail on an unknown code, and never treat an unrecognised code as equivalent
+to `NO_SENSITIVE_DATA_DETECTED`. The same rule applies to the `reason_codes`
+array in the HTTP gateway refusal body (see
+[api-stability.md](api-stability.md)).
+
 ## Initial ReasonCode set
 
 ```text

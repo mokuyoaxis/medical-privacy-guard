@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Audit log reading is now forward-tolerant: `AuditEvent.from_json_line`
+  and the log readers ignore fields they do not know, so a log written
+  by a newer release stays readable by older tooling. Verification is
+  unchanged in effect — a chained record carrying fields outside its
+  hashed payload fails verification, because the chain cannot vouch
+  for contents it cannot see.
+
+### Added
+
+- `docs/api-stability.md`: the stability commitments recorded ahead of
+  the 1.0 freeze — Guard string coercion for recipients and purposes
+  as contractual API, the HTTP gateway refusal body as a wire
+  contract, and forward-tolerant audit reading. The ReasonCode
+  consumer tolerance rule (surface unknown codes verbatim, never fail
+  on them) is now written into `docs/decision-protocol.md`.
+
 ## [0.7.0] - 2026-11-26
 
 ### Added

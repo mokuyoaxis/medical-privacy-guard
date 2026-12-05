@@ -113,7 +113,11 @@ if result.released:
 ```
 
 `Guard`, `Verdict`, the result types and the guard exception classes are
-the stable public API. The subpackages are implementation details.
+the stable public API. The subpackages are implementation details. The
+stability commitments that already bind this API — string coercion for
+recipients and purposes, the gateway refusal body, forward-tolerant
+audit reading — are written down in
+[docs/api-stability.md](docs/api-stability.md).
 
 ### Command line
 

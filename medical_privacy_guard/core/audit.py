@@ -88,6 +88,13 @@ class AuditEvent:
     #: Preserve the serialized field set of older records when checking hashes.
     #: New and re-chained events always use the current schema.
     _present_fields: frozenset[str] | None = field(default=None, repr=False, compare=False)
+    #: Serialized fields this reader does not know, kept as names only. The
+    #: reader tolerates them so a newer log stays readable by older tooling,
+    #: but a chained record carrying them fails verification: the stored hash
+    #: cannot vouch for contents outside the hashed payload.
+    _unknown_fields: frozenset[str] = field(
+        default_factory=frozenset, repr=False, compare=False
+    )
 
     # -- serialization ------------------------------------------------------
 
@@ -147,8 +154,7 @@ class AuditEvent:
         if not isinstance(payload, dict):
             raise TypeError("audit line must be a JSON object")
         known = {item.name for item in fields(cls) if not item.name.startswith("_")}
-        if set(payload) - known:
-            raise ValueError("audit event contains unsupported fields")
+        unknown = frozenset(set(payload) - known)
         if not isinstance(payload["entity_counts"], dict) or any(
             not isinstance(payload[name], list) for name in ("reason_codes", "transformations")
         ):
@@ -174,6 +180,7 @@ class AuditEvent:
             grant_id=payload.get("grant_id", ""),
             grant_issuer=payload.get("grant_issuer", ""),
             _present_fields=frozenset(payload) - {"event_hash"},
+            _unknown_fields=unknown,
         )
 
 
@@ -428,6 +435,12 @@ def verify_chain(
         if event.prev_hash != previous:
             failures.append(
                 f"record {index}: prev_hash does not match the preceding record"
+            )
+        if event._unknown_fields:
+            failures.append(
+                f"record {index}: unsupported fields present "
+                f"({', '.join(sorted(event._unknown_fields))}); contents outside "
+                "the hashed payload cannot be verified"
             )
         expected = event.compute_hash(key)
         if not hmac.compare_digest(expected, event.event_hash):

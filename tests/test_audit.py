@@ -419,8 +419,12 @@ class TestChainIntegrity:
         payload = json.loads(writer.filename.read_text())
         payload["unknown_field"] = "SYNTH-UNSIGNED-METADATA"
         writer.filename.write_text(json.dumps(payload) + "\n", encoding="utf-8")
-        with pytest.raises(AuditError, match="unsupported fields"):
-            writer.verify()
+        # The reader tolerates the unknown field (see the D2 reader tests
+        # below), so the log still reads; verification is where it is
+        # refused, because the chain cannot vouch for unsigned contents.
+        report = writer.verify()
+        assert not report.verified
+        assert any("unsupported fields" in failure for failure in report.failures)
 
     def test_first_record_links_to_genesis(self, tmp_path):
         writer = AuditWriter(tmp_path)
@@ -536,6 +540,43 @@ class TestChainIntegrity:
 def test_from_json_line_rejects_non_object_payload():
     with pytest.raises(TypeError):
         AuditEvent.from_json_line("[1, 2, 3]")
+
+
+# --- D2 reader relaxation (2026-12-05): unknown fields tolerated on read --
+
+
+def test_from_json_line_tolerates_unknown_fields():
+    event = sample_event()
+    payload = json.loads(event.to_json_line())
+    payload["future_field"] = "added by a newer schema"
+    parsed = AuditEvent.from_json_line(json.dumps(payload))
+    assert parsed.event_id == event.event_id
+    assert parsed.decision == event.decision
+    assert parsed._unknown_fields == frozenset({"future_field"})
+    # The unknown field is not carried back into serialization.
+    assert "future_field" not in json.loads(parsed.to_json_line())
+
+
+def test_read_all_tolerates_unknown_fields(tmp_path):
+    writer = AuditWriter(tmp_path)
+    writer.record(sample_event())
+    payload = json.loads(writer.filename.read_text())
+    payload["future_field"] = 1
+    writer.filename.write_text(json.dumps(payload) + "\n", encoding="utf-8")
+    (event,) = writer.read_all()
+    assert event._unknown_fields == frozenset({"future_field"})
+
+
+def test_unknown_fields_on_unchained_record_do_not_fail_verification():
+    # Pre-chain records make no integrity claim, so unknown fields on one
+    # are counted as unchained, not failed; the refusal above applies to
+    # chained records, whose hash asserts coverage of the whole record.
+    event = replace(
+        sample_event(), event_hash="", _unknown_fields=frozenset({"future_field"})
+    )
+    report = verify_chain((event,))
+    assert report.verified, report.failures
+    assert report.unchained == 1
 
 
 def test_from_json_line_rejects_invalid_container_fields(tmp_path):
