@@ -285,14 +285,14 @@ artefacts. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 **Status and origins.**
 
-- **Current stable**: v0.7.0 — DICOM de-identification export
+- **Current stable**: v0.7.1 — forward-tolerant audit reading with the
+  pre-1.0 stability commitments written down in
+  [docs/api-stability.md](docs/api-stability.md), and the LiteLLM
+  deployment guide moved to the pinned 1.108.13 LTS patch release.
+- **Previous stable**: v0.7.0 — DICOM de-identification export
   (`dicom-deidentify`) under a PS3.15 Basic Profile disposition table
   with a published conformance statement, and the LiteLLM deployment
   guide finalized on the pinned 1.108.0 LTS line.
-- **Previous stable**: v0.6.3 — a third policy preset (`teaching-demo`)
-  with the three bundled presets discoverable and compared, and a
-  LiteLLM deployment guide (chained gateway or in-process guardrail),
-  on top of the dataset re-identification risk report.
 - **Roadmap**: earlier milestones (the text core, the Chinese detection and
   evaluation line, CSV/JSON, structured formats and egress adapters) and
   the road to **v1.0, a medical AI egress privacy gateway**, are in

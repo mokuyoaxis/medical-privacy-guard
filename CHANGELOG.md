@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-16
+
 ### Changed
 
 - Audit log reading is now forward-tolerant: `AuditEvent.from_json_line`
@@ -15,6 +17,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   unchanged in effect — a chained record carrying fields outside its
   hashed payload fails verification, because the chain cannot vouch
   for contents it cannot see.
+- LiteLLM deployment guide and guardrail example now pin
+  **LiteLLM 1.108.13**, the first 1.108.x release fixing the
+  `/key/info` authorization flaw GHSA-4xm2-x5g5-wc8q
+  (CVE-2026-145675); staying on 1.108.0–1.108.12 is called out as
+  unsafe for proxies issuing userless keys. The example was
+  re-verified end to end against 1.108.13.
 
 ### Added
 
