@@ -13,15 +13,24 @@ post-transformation verification, and a tamper-evident audit chain.
 
 ## Pin the LiteLLM version first
 
-Every command in this guide assumes **LiteLLM 1.108.0**, the first
-release of the 1.108 LTS line (November 2026). The LTS line receives
-patch releases as 1.108.x; moving along it is a deliberate upgrade —
-pin the exact version, re-run the walkthrough below, then roll out.
+Every command in this guide assumes **LiteLLM 1.108.13**, a patch
+release on the 1.108 LTS line (the line's first release, 1.108.0,
+shipped in November 2026). The LTS line receives patch releases as
+1.108.x; moving along it is a deliberate upgrade — pin the exact
+version, re-run the walkthrough below, then roll out.
 
 ```bash
-pip install "litellm==1.108.0"
-# or, as a container: ghcr.io/berriai/litellm:v1.108.0
+pip install "litellm==1.108.13"
+# or, as a container: ghcr.io/berriai/litellm:v1.108.13
 ```
+
+> **Do not stay on 1.108.0–1.108.12.** LiteLLM 1.108.13 fixes an
+> authorization flaw in the proxy's `/key/info` endpoint
+> (GHSA-4xm2-x5g5-wc8q): a virtual key with no assigned user could
+> read the metadata of other userless keys, by hash or by alias. A
+> proxy that issues keys without a user binding is the exposed
+> configuration. The fix needs no configuration change — pinning
+> 1.108.13 is the whole remedy.
 
 > **Never deploy LiteLLM 1.107.0.** That release was a supply-chain
 > compromise: on 21 October 2026 the release pipeline was hijacked and
@@ -53,7 +62,7 @@ model_list:
 ```
 
 ```bash
-pip install "litellm==1.108.0"
+pip install "litellm==1.108.13"
 litellm --config litellm-config.yaml --port 4000
 ```
 
@@ -134,7 +143,7 @@ What you get with this shape:
 If LiteLLM must stay the outermost layer, register the guard as a
 LiteLLM custom guardrail. The complete implementation is
 [examples/litellm_guardrail.py](../examples/litellm_guardrail.py),
-verified against LiteLLM 1.108.0 (the LTS line above); the
+verified against LiteLLM 1.108.13 (the LTS line above); the
 registration in `litellm-config.yaml` is:
 
 ```yaml
@@ -158,7 +167,7 @@ guardrails:
 Start the proxy from the directory holding `litellm_guardrail.py`:
 
 ```bash
-pip install "litellm==1.108.0" medical-privacy-guard
+pip install "litellm==1.108.13" medical-privacy-guard
 litellm --config litellm-config.yaml --port 4000
 ```
 
